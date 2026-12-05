@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicTrack | Community issue reporting</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="#"><span class="brand-mark">C</span><span>CivicTrack<small>Community care, connected</small></span></a>
+ <div class="top-actions"><span id="userLabel" class="muted"></span><button id="logoutBtn" class="btn btn-outline hidden">Sign out</button></div>
+</header>
+<main>
+<section id="authView" class="auth-layout">
+ <div class="hero">
+  <div class="eyebrow">A cleaner, safer community</div>
+  <h1>Report local issues.<br><span>See real progress.</span></h1>
+  <p>Share a civic issue with its photo and location. Follow updates from your municipality.</p>
+  <div class="hero-points"><span>● Location-aware reports</span><span>● AI-assisted image labels</span><span>● Live status updates</span></div>
+ </div>
+ <div class="auth-card">
+  <div class="tabs"><button class="tab active" data-tab="login">Sign in</button><button class="tab" data-tab="register">Create account</button></div>
+  <form id="loginForm" class="auth-form">
+   <h2>Welcome back</h2><label>Email<input name="email" type="email" required placeholder="you@example.com"></label>
+   <label>Password<input name="password" type="password" required placeholder="Your password"></label>
+   <button class="btn btn-primary full">Sign in</button>
+  </form>
+  <form id="registerForm" class="auth-form hidden">
+   <h2>Create your citizen account</h2><label>Full name<input name="name" required placeholder="Your name"></label>
+   <label>Email<input name="email" type="email" required placeholder="you@example.com"></label>
+   <label>Password<input name="password" type="password" minlength="8" required placeholder="At least 8 characters"></label>
+   <button class="btn btn-primary full">Create account</button>
+  </form>
+  <p id="authMessage" class="message" role="status"></p>
+ </div>
+</section>
+
+<section id="appView" class="hidden">
+ <div class="welcome-row"><div><div class="eyebrow" id="roleEyebrow">CITIZEN WORKSPACE</div><h1 id="pageTitle">Your community dashboard</h1><p class="muted" id="pageSubtitle">Report issues and follow what happens next.</p></div><div class="role-chip" id="roleChip">Citizen portal</div></div>
+ <div id="citizenView">
+  <div class="stats-grid">
+   <article class="stat-card"><span>My reports</span><strong id="myTotal">0</strong><small>Reports submitted by you</small></article>
+   <article class="stat-card"><span>Being handled</span><strong id="myActive">0</strong><small>Under review or in progress</small></article>
+   <article class="stat-card"><span>Resolved</span><strong id="myResolved">0</strong><small>Issues marked resolved</small></article>
+  </div>
+  <div class="content-grid">
+   <section class="panel">
+    <div class="panel-heading"><div><h2>Report an issue</h2><p>Share the details and pinpoint the location.</p></div><span class="step-tag">NEW REPORT</span></div>
+    <form id="reportForm" class="report-form">
+     <label>Issue title<input name="title" required maxlength="100" placeholder="e.g. Waste not collected"></label>
+     <label>Description<textarea name="description" required rows="3" placeholder="Describe the issue and nearby landmark..."></textarea></label>
+     <div class="two-col"><label>Category<select name="category" id="category" required><option value="">Choose category</option><option>Garbage / Waste</option><option>Road damage</option><option>Streetlight</option><option>Drainage / Waterlogging</option><option>Water supply</option><option>Public property</option><option>Other</option></select></label>
+      <label>Photo <span class="optional">optional, max 5 MB</span><input id="photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+     <div id="aiPanel" class="ai-panel hidden"><img id="photoPreview" alt="Selected issue photo"><div><b>AI image analysis</b><p id="aiStatus">Checking image…</p><small>AI suggestions can be corrected before submitting.</small><button type="button" id="useAiCategory" class="text-btn hidden">Use suggested category</button></div></div>
+     <div class="map-heading"><div><b>Issue location</b><small>Allow location access or tap the map to adjust the pin.</small></div><button type="button" id="locateBtn" class="btn btn-soft">◎ Detect my location</button></div>
+     <div id="map"></div><p id="locationText" class="location-text">Location not selected yet.</p>
+     <input type="hidden" name="latitude" id="latitude"><input type="hidden" name="longitude" id="longitude"><input type="hidden" name="address" id="address"><input type="hidden" name="aiLabel" id="aiLabel">
+     <button class="btn btn-primary full" id="submitReport">Submit report</button>
+     <p id="reportMessage" class="message"></p>
+    </form>
+   </section>
+   <section class="panel reports-panel"><div class="panel-heading"><div><h2>My reports</h2><p>Updates from the municipality appear here.</p></div><button id="refreshCitizen" class="icon-btn" title="Refresh">↻</button></div><div id="citizenReports" class="report-list"><div class="empty-state">No reports submitted yet.</div></div></section>
+  </div>
+ </div>
+
+ <div id="municipalityView" class="hidden">
+  <div class="stats-grid">
+   <article class="stat-card"><span>Total reports</span><strong id="allTotal">0</strong><small>All citizen submissions</small></article>
+   <article class="stat-card"><span>Open cases</span><strong id="allOpen">0</strong><small>Awaiting completion</small></article>
+   <article class="stat-card"><span>Resolved</span><strong id="allResolved">0</strong><small>Marked resolved</small></article>
+  </div>
+  <section class="panel"><div class="panel-heading"><div><h2>Community reports</h2><p>Review incoming issues and update their status.</p></div><button id="refreshMunicipality" class="btn btn-soft">↻ Refresh</button></div>
+   <div class="filter-row"><input id="reportSearch" placeholder="Search title, category or citizen..."><select id="statusFilter"><option value="">All statuses</option><option>Submitted</option><option>Under Review</option><option>In Progress</option><option>Resolved</option><option>Rejected</option></select></div>
+   <div class="table-wrap"><table><thead><tr><th>Issue</th><th>Citizen</th><th>Location</th><th>Reported</th><th>Status</th><th>Update</th></tr></thead><tbody id="municipalityRows"><tr><td colspan="6" class="empty-state">No reports have been submitted.</td></tr></tbody></table></div>
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h2>Report locations</h2><p>Map pins show actual submitted report coordinates.</p></div></div><div id="municipalityMap"></div></section>
+ </div>
+</section>
+</main>
+<footer>© <span id="year"></span> CivicTrack · Reports are stored on this server.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
+<script src="script.js"></script>
+</body></html>
